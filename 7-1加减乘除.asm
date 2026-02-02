@@ -1,0 +1,89 @@
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+    X DB ?
+    Y DB ?
+    OP DB ?
+    RESULT DB ?
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    ; 输入X
+    MOV AH, 01H
+    INT 21H
+    SUB AL, '0'
+    CMP AL, 9
+    JBE STORE_X
+    SUB AL, 7
+STORE_X:
+    MOV X, AL
+
+    ; 输入Y
+    MOV AH, 01H
+    INT 21H
+    SUB AL, '0'
+    CMP AL, 9
+    JBE STORE_Y
+    SUB AL, 7
+STORE_Y:
+    MOV Y, AL
+
+    ; 输入操作符 (A-D)
+    MOV AH, 01H
+    INT 21H
+    MOV OP, AL
+
+    ; 根据操作符计算结果
+    CMP OP, 'A'
+    JE ADDITION
+    CMP OP, 'B'
+    JE ABS_DIFFERENCE
+    CMP OP, 'C'
+    JE MULTIPLICATION
+    CMP OP, 'D'
+    JE DIVISION
+
+ADDITION:
+    MOV AL, X
+    ADD AL, Y
+    JMP DISPLAY_RESULT
+
+ABS_DIFFERENCE:
+    MOV AL, X
+    SUB AL, Y
+    JS NEGATIVE
+    JMP DISPLAY_RESULT
+NEGATIVE:
+    NEG AL
+    JMP DISPLAY_RESULT
+
+MULTIPLICATION:
+    MOV AL, X
+    MUL Y
+    JMP DISPLAY_RESULT
+
+DIVISION:
+    MOV AL, X
+    MOV BL, Y
+    DIV BL
+    JMP DISPLAY_RESULT
+
+DISPLAY_RESULT:
+    MOV RESULT, AL
+    MOV AH, 02H
+    MOV DL, RESULT
+    CMP DL, 9
+    JBE HEX_DIGIT
+    ADD DL, 7
+HEX_DIGIT:
+    ADD DL, '0'
+    INT 21H
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
